@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CIN &amp; LLPIN Checker</title>
+    <meta
+      name="description"
+      content="Validate Indian Corporate Identity Numbers (CIN) and Limited Liability Partnership Identification Numbers (LLPIN) locally in your browser."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#results-section">Skip to results</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div>
+          <h1>CIN &amp; LLPIN Checker</h1>
+          <p class="subtitle">
+            Check Indian company CINs (21 characters) and LLPINs (AAA-0000) locally in your browser.
+          </p>
+        </div>
+        <div class="header-notice" role="note">
+          <strong>Format check only:</strong> &ldquo;Valid&rdquo; means the format matches MCA rules
+          &mdash; it does not confirm that the entity exists on <code>mca.gov.in</code>.
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="input-panel" aria-labelledby="input-heading">
+        <div class="input-header">
+          <label id="input-heading" for="identifier-input" class="input-label">
+            Paste CINs or LLPINs (one per line)
+          </label>
+          <span id="line-counter" class="line-counter" aria-live="polite">0 lines</span>
+        </div>
+
+        <textarea
+          id="identifier-input"
+          class="identifier-input"
+          rows="3"
+          spellcheck="false"
+          autocomplete="off"
+          aria-describedby="input-hint"
+          placeholder="L17110MH1973PLC019786&#10;U74999PN2018PTC174192&#10;AAB-1234"
+        ></textarea>
+
+        <div class="action-bar">
+          <p class="input-hint" id="input-hint">
+            Accepts lowercase, extra spaces, quotes, trailing dots, and Excel or email rows.
+          </p>
+          <div class="action-group">
+            <button type="button" id="example-btn" class="btn btn-secondary">
+              Try an example
+            </button>
+            <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results-section" class="results-section" aria-labelledby="results-heading">
+        <div class="results-header">
+          <div class="results-title-group">
+            <h2 id="results-heading">Results</h2>
+            <p id="header-skip-note" class="header-skip-note" hidden></p>
+          </div>
+          <div class="action-group">
+            <button type="button" id="copy-btn" class="btn btn-secondary" disabled>
+              Copy summary
+            </button>
+            <button type="button" id="export-btn" class="btn btn-primary" disabled>
+              Export CSV
+            </button>
+          </div>
+        </div>
+        <p id="action-status" class="sr-only" aria-live="polite"></p>
+
+        <div id="filter-bar" class="filter-bar" role="group" aria-label="Filter results" hidden>
+          <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">
+            All (<span data-pill-count="all">0</span>)
+          </button>
+          <button type="button" class="filter-pill" data-filter="valid" aria-pressed="false">
+            Valid (<span data-pill-count="valid">0</span>)
+          </button>
+          <button type="button" class="filter-pill" data-filter="invalid" aria-pressed="false">
+            Invalid (<span data-pill-count="invalid">0</span>)
+          </button>
+          <button type="button" class="filter-pill" data-filter="warnings" aria-pressed="false">
+            Warnings (<span data-pill-count="warnings">0</span>)
+          </button>
+          <button type="button" class="filter-pill" data-filter="companies" aria-pressed="false">
+            Companies (<span data-pill-count="companies">0</span>)
+          </button>
+          <button type="button" class="filter-pill" data-filter="llps" aria-pressed="false">
+            LLPs (<span data-pill-count="llps">0</span>)
+          </button>
+          <button type="button" class="filter-pill" data-filter="duplicates" aria-pressed="false">
+            Duplicates (<span data-pill-count="duplicates">0</span>)
+          </button>
+        </div>
+
+        <div id="all-wrong-banner" class="alert-banner alert-error" role="alert" hidden>
+          <span class="alert-icon" aria-hidden="true">&#10005;</span>
+          <div>
+            <strong>No valid CINs or LLPINs found.</strong>
+            <span>
+              Check for missing hyphens in LLPINs (e.g. <code>AAB-1234</code>), extra characters,
+              or multiple identifiers on the same line.
+            </span>
+          </div>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+          <p class="empty-title">Paste one or more identifiers above to check them immediately.</p>
+          <p class="empty-copy">
+            Supports 21-character company CINs (e.g. <code>L17110MH1973PLC019786</code>) and
+            8-character LLPINs (e.g. <code>AAB-1234</code>), or click
+            <strong>Try an example</strong> to see valid, messy, warning, and error cases.
+          </p>
+        </div>
+
+        <div id="filter-empty-state" class="empty-state" hidden>
+          <p class="empty-title">No lines match this filter.</p>
+          <button type="button" id="reset-filter-btn" class="btn btn-secondary">
+            Show all results
+          </button>
+        </div>
+
+        <div id="results-table-wrap" class="results-table-wrap" hidden>
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th scope="col" class="col-line">#</th>
+                <th scope="col" class="col-id">Identifier</th>
+                <th scope="col" class="col-status">Status</th>
+                <th scope="col" class="col-summary">Findings</th>
+                <th scope="col" class="col-entity">Entity</th>
+                <th scope="col" class="col-listing">Listing</th>
+                <th scope="col" class="col-state">State / ROC</th>
+                <th scope="col" class="col-year">Year</th>
+                <th scope="col" class="col-type">Company Type</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+
+        <nav id="pagination-bar" class="pagination-bar" aria-label="Results pages" hidden>
+          <button type="button" id="prev-page-btn" class="btn btn-secondary">Previous</button>
+          <span id="page-info" class="page-info">Page 1 of 1</span>
+          <button type="button" id="next-page-btn" class="btn btn-secondary">Next</button>
+        </nav>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>
+          Runs 100% client-side using static JavaScript modules. Format validation follows MCA CIN
+          and LLPIN specifications; always confirm entity existence on
+          <a href="https://www.mca.gov.in" target="_blank" rel="noopener noreferrer">mca.gov.in</a>.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/ui.js"></script>
+  </body>
+</html>
